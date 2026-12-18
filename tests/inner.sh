@@ -1,7 +1,8 @@
 exec >$O/result.log 2>&1
 dbus-update-activation-environment --all
 [ $SCALE = 1 ] || kscreen-doctor output.Virtual-0.scale.$SCALE
-[ $THEME = dark ] && plasma-apply-colorscheme BreezeDark || plasma-apply-colorscheme BreezeLight
+# Dark counts as already set in an empty home, and then nothing is written and programs fall back to light. So light goes first.
+plasma-apply-colorscheme BreezeLight; [ $THEME = dark ] && plasma-apply-colorscheme BreezeDark
 [ "$DESKTOP" ] && [ $THEME = dark ] && plasma-apply-lookandfeel -a org.kde.breezedark.desktop
 kbuildsycoca6 >/dev/null 2>&1
 [ "$DESKTOP" ] && { plasmashell --no-respawn >$O/shell.log 2>&1 & SH=$!

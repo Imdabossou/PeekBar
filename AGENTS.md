@@ -13,7 +13,7 @@ Taskbar for KDE Plasma 6 on Wayland. QML with a little C++ (Qt 6).
 - Colours come from Kirigami. Only the strip is always white, with a dark rim so it shows on white windows.
 - The version is in `CMakeLists.txt` and `packaging/PKGBUILD`.
 - Keep README.md short. Build and technical detail goes in BUILDING.md.
-- A `v*` tag makes CI build the package and draft a release. Test that package with `tests/test.sh <steps> <folder with peekbar and peekbar.desktop>`, then publish the draft.
+- A `v*` tag makes CI build the package and draft a release. Test that package with `tests/all.sh <folder with peekbar and peekbar.desktop>`, then publish the draft.
 
 ## Traps
 

@@ -1,7 +1,9 @@
 name: CI
 on:
   push:
+    branches: [main, development]
     tags: ["v*"]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,15 +13,44 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install what the build needs
-        run: pacman -Syu --noconfirm base-devel cmake ninja qt6-base qt6-declarative
+        run: pacman -Syu --noconfirm base-devel cmake ninja qt6-base qt6-declarative shellcheck
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check scripts
+        run: shellcheck -S warning tests/test.sh tests/all.sh
       - name: Check the versions match
         run: |
           version=$(sed -n 's/^project(peekbar VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
           grep -qx "pkgver=$version" packaging/PKGBUILD
           [ "$GITHUB_REF_TYPE" != tag ] || [ "$GITHUB_REF_NAME" = "v$version" ]
-      - name: Build
+      # PeekBar only needs Plasma to run, not to build, so the dependency check is skipped.
+      - name: Build the package
         run: |
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build build
+          useradd -m builder
+          cp -r . /home/builder/PeekBar
+          chown -R builder /home/builder/PeekBar
+          echo 'OPTIONS=(strip !debug zipman purge)' >>/etc/makepkg.conf
+          su builder -c 'cd ~/PeekBar/packaging && makepkg --nodeps'
+          mkdir dist
+          cp /home/builder/PeekBar/packaging/*.pkg.tar.zst dist/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: dist/
+          if-no-files-found: error
+
+  # A tag makes a draft release, to be tested and then published by hand.
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - name: Make the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ./*.pkg.tar.zst --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "PeekBar $GITHUB_REF_NAME"

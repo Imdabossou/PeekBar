@@ -7,7 +7,7 @@ trap 'rm -rf "$T"' EXIT
 cd "$P" || exit 1; export THEME=dark OUTPUTS=1 SCALE=1 DESKTOP=
 # A steps file can change these with a line such as: #env THEME=light
 eval "$(sed -n "s/^#env //p" "$P/$STEPS.sh")"
-mkdir -p "$HOME/.config" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/scalable/apps" "$O"; mkdir -m700 "$XDG_RUNTIME_DIR"; rm -f "$O"/*
+mkdir -p "$HOME/.config" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/scalable/apps" "$O"; mkdir -m700 "$XDG_RUNTIME_DIR"; rm -f "${O:?}"/*
 # KWin checks this file before it shows the window list, the same way as on a real install.
 sed "s|^Exec=.*|Exec=$B/peekbar|" "$B/peekbar.desktop" >"$HOME/.local/share/applications/peekbar.desktop"
 cp "$P/../docs/icon.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/peekbar.svg"

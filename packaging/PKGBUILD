@@ -1,0 +1,19 @@
+# Builds the source this file sits in: cd packaging && makepkg -si
+pkgname=peekbar
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='A taskbar for KDE Plasma that slides up from the bottom edge and leaves a small white strip behind'
+arch=(x86_64 aarch64)
+url='https://github.com/Imdabossou/PeekBar'
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc kirigami layer-shell-qt plasma-workspace qt6-base qt6-declarative)
+makedepends=(cmake ninja)
+
+build() {
+    cmake -S "$startdir/.." -B build -G Ninja -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}

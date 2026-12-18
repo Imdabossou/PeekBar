@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install what the build needs
+        run: pacman -Syu --noconfirm base-devel cmake ninja qt6-base qt6-declarative
+      - name: Check the versions match
+        run: |
+          version=$(sed -n 's/^project(peekbar VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          grep -qx "pkgver=$version" packaging/PKGBUILD
+          [ "$GITHUB_REF_TYPE" != tag ] || [ "$GITHUB_REF_NAME" = "v$version" ]
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build

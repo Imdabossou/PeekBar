@@ -26,9 +26,12 @@ sudo cmake --install build
 | `tests/test.sh` | Hiding, switching, minimising, the menus, pinning |
 | `tests/test.sh steps-options` | Always visible, closing windows, quitting |
 | `tests/test.sh steps-many` | Thirty windows, and a full screen window |
-| `tests/test.sh steps-screens` | Two monitors |
+| `tests/test.sh steps-screens` | Two monitors, and unplugging one |
 | `tests/test.sh steps-drag` | Dragging something over the bar |
 | `tests/test.sh steps-theme` | Following the colour scheme |
+| `tests/test.sh steps-desktops` | Virtual desktops |
+| `tests/test.sh steps-attention` | A window that wants attention |
+| `tests/test.sh steps-empty` | Nothing pinned and nothing open |
 | `tests/all.sh` | All of the above at once |
 | `tests/test.sh shots-dark`, `shots-light` | The README screenshots |
 

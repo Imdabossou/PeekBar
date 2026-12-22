@@ -3,9 +3,16 @@
 #include <QDBusConnection>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <cstdio>
 
 int main(int argc, char **argv)
 {
+    // Before anything that needs a desktop, so it also answers over SSH.
+    if (argc > 1 && qstrcmp(argv[1], "--version") == 0) {
+        puts("PeekBar " PEEKBAR_VERSION);
+        return 0;
+    }
+
     QApplication app(argc, argv);
     app.setOrganizationName(QStringLiteral("peekbar"));
     app.setApplicationName(QStringLiteral("peekbar"));
@@ -13,10 +20,6 @@ int main(int argc, char **argv)
     app.setDesktopFileName(QStringLiteral("peekbar"));
     app.setQuitOnLastWindowClosed(false); // a closed menu or an unplugged monitor must not end the bar
 
-    if (app.arguments().contains(QLatin1String("--version"))) {
-        qInfo("PeekBar %s", PEEKBAR_VERSION);
-        return 0;
-    }
     if (!app.platformName().startsWith(QLatin1String("wayland"))) {
         qCritical("PeekBar needs a Plasma Wayland session.");
         return 1;

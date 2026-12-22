@@ -24,3 +24,5 @@ Taskbar for KDE Plasma 6 on Wayland. QML with a little C++ (Qt 6).
 - A change of `exclusionZone` only reaches KWin with the next frame.
 - A window doesn't know its own position on Wayland. Menus are placed with Qt's `_q_waylandPopup*` properties.
 - Never accept a drag over the bar, not even with `Qt.IgnoreAction`: KWin then reports a finished move and the sender deletes its data. `Shell::eventFilter` follows drags and refuses them.
+- Use `Kirigami.Theme.focusColor` for the accent. `highlightColor` is nearly black on Breeze Dark.
+- The strip must never be wider than the bar, or its ends reveal a bar that the mouse isn't on, and it hides again.

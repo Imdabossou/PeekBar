@@ -2,7 +2,7 @@
 open kwrite KWrite; open konsole Konsole
 xdotool mousemove 640 300; check "bar hides" '! up'
 check "white strip stays" '[ "$(lum 640 798)" -gt 220 ]'
-xdotool mousemove 100 799; sleep 1; check "the edge beside the strip does nothing" '! up'
+xdotool mousemove 410 799; sleep 1; check "the edge beside the strip does nothing" '! up'
 show; check "active window is highlighted" 'active 750 && ! active 538'; shot shown
 click 538 775; check "click switches window" 'active 538 && ! active 750'
 click 538 775; check "click on the active window minimises it" '[ "$(info KWrite minimized)" = true ]'; shot minimised

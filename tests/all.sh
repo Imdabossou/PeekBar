@@ -3,7 +3,7 @@
 # Usage: tests/all.sh [folder with peekbar and peekbar.desktop]
 B=$(realpath "${1:-$(dirname "$0")/../build}"); failed=$(mktemp)
 cd "$(dirname "$0")" || exit 1
-for s in steps steps-options steps-many steps-screens steps-drag steps-theme; do
+for s in steps steps-options steps-many steps-screens steps-drag steps-theme steps-desktops steps-attention steps-empty; do
     LIMIT=150 ./test.sh $s "$B" >/dev/null && echo "pass  $s" || { echo "FAIL  $s"; echo "$s" >>"$failed"; grep -v "^ok\|^shot" out-$s/result.log; } &
 done
 wait

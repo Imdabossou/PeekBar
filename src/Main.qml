@@ -7,6 +7,7 @@ import org.kde.taskmanager as TaskManager
 QtObject {
     id: main
 
+    property bool introduced: false // the bars have been shown for a few seconds, so people know where they are
     property Settings settings: Settings {
         property bool autoHide: true
         property bool currentDesktopOnly: true
@@ -37,6 +38,8 @@ QtObject {
         Bar {
             tasks: main.tasks
             settings: main.settings
+            introduced: main.introduced
+            onIntroductionDone: main.introduced = true
         }
     }
 }

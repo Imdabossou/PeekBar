@@ -11,6 +11,8 @@ Window {
     required property var modelData // the monitor, a QScreen
     required property var tasks
     required property var settings
+    required property bool introduced // false for the first bars after login; not for a monitor plugged in later
+    signal introductionDone()
 
     readonly property int barHeight: 52
     readonly property int launcherWidth: 54
@@ -26,9 +28,8 @@ Window {
     property real dragX: -1
     readonly property Item dragTarget: dragX >= 0 && revealed ? row.childAt(dragX - body.x - row.x, 10) : null
     onDragTargetChanged: raise.restart()
-    property bool revealed: true
-    property bool introduced: false // shown for a few seconds at login, so people can see where it is
-    onWantedChanged: if (wanted) introduced = true
+    property bool revealed: false
+    onWantedChanged: if (wanted) introductionDone()
     readonly property bool wanted: !settings.autoHide || hover.hovered || dragX >= 0 || menuOpen
 
     width: modelData.geometry.width
@@ -77,6 +78,8 @@ Window {
 
     Component.onCompleted: {
         count()
+        revealed = wanted || !introduced
+        Shell.setInputArea(bar, inputArea)
         Shell.showOn(bar, modelData)
     }
     // The reserved space only reaches KWin together with a new frame.
@@ -104,11 +107,11 @@ Window {
         running: bar.wanted !== bar.revealed
         onTriggered: {
             bar.revealed = bar.wanted
-            bar.introduced = true
+            bar.introductionDone()
         }
     }
 
-    readonly property rect inputArea: revealed ? Qt.rect(body.x, 0, body.width, height) : Qt.rect(body.x, height - stripHeight, body.width, stripHeight)
+    readonly property rect inputArea: revealed ? Qt.rect(body.x, 0, body.width, height) : Qt.rect(strip.x, height - stripHeight, strip.width, stripHeight)
     onInputAreaChanged: Shell.setInputArea(bar, inputArea)
 
     Item {
@@ -117,12 +120,13 @@ Window {
 
         // What is left when the bar is hidden. White with a dark rim, so it shows up on any window.
         Rectangle {
+            id: strip
             anchors { bottom: parent.bottom; bottomMargin: -1; horizontalCenter: parent.horizontalCenter }
-            width: Math.max(120, Math.min(body.width * 0.7, 480))
+            width: Math.min(body.width, Math.max(120, Math.min(body.width * 0.7, 480))) // never wider than the bar, or its ends would hide the bar again
             height: bar.stripHeight + 1
             topLeftRadius: 3
             topRightRadius: 3
-            color: bar.tasks.anyTaskDemandsAttention ? Kirigami.Theme.highlightColor : "#f2f2f2"
+            color: bar.tasks.anyTaskDemandsAttention ? Kirigami.Theme.focusColor : "#f2f2f2" // highlightColor is too dim for this on dark themes
             border.color: "#80000000"
             opacity: bar.revealed ? 0 : 1
             Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }

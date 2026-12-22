@@ -63,7 +63,7 @@ Item {
         visible: button.attention
         width: parent.width
         height: 3
-        color: Kirigami.Theme.highlightColor
+        color: Kirigami.Theme.focusColor
     }
     Kirigami.Icon {
         id: icon
